@@ -14,6 +14,9 @@ struct StatusView: View {
                 row("Network", model.status.ssid ?? (model.status.address == nil ? "Unavailable" : "Wi-Fi (name unavailable)"))
                 row("Wi-Fi IPv4", model.status.address ?? "Unavailable")
                 row("IPv4 mode", model.status.mode ?? "Unknown")
+                if model.status.mode == "DHCP" {
+                    row("DHCP lease", model.status.hasDHCPLease ? "Active" : "No address received")
+                }
                 row("Metro", model.metroStatus)
             }
             if let url = model.metroURL {
@@ -22,19 +25,23 @@ struct StatusView: View {
             Button("Copy Metro URL") { model.copyMetroURL() }.disabled(model.metroURL == nil)
             Divider()
             Toggle("Use fixed IP at home", isOn: Binding(
-                get: { model.status.hasRestore && model.status.mode == "Manual" },
+                get: { model.isFixedIPEnabled },
                 set: { enabled in
                     if enabled { confirmsFixedIP = true } else { model.setFixed(false) }
                 }
             ))
-            .disabled(model.busy || (!model.canApply && !(model.status.hasRestore && model.status.mode == "Manual")))
+            .disabled(model.fixedIPDisabledReason != nil)
+            if let reason = model.fixedIPDisabledReason {
+                Text(reason).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if model.status.hasRestore {
                 Button("Restore Automatic (DHCP)") { model.setFixed(false) }.disabled(model.busy)
             }
-            if model.status.ssid == nil {
+            if model.status.serviceID != nil && (model.status.ssid == nil || model.status.bssid == nil) {
                 Button("Allow Wi-Fi Name Access") { model.requestLocation() }
             }
-            if let text = model.status.recoveryIssue ?? model.message {
+            if let text = model.message, model.status.recoveryIssue == nil {
                 Text(text).font(.footnote).fixedSize(horizontal: false, vertical: true)
             }
             if editing {
@@ -48,6 +55,7 @@ struct StatusView: View {
                 .disabled(model.busy || model.status.hasRestore)
             }
             Divider()
+            Button("About LANPin") { showAboutPanel() }
             Button("Quit LANPin") { NSApplication.shared.terminate(nil) }
                 .disabled(model.busy || model.status.hasRestore)
             if model.status.hasRestore {
@@ -62,6 +70,15 @@ struct StatusView: View {
         } message: {
             Text("Use an address reserved for your Mac or set aside by your router. Applying it may briefly interrupt Wi-Fi.")
         }
+    }
+
+    private func showAboutPanel() {
+        let info = Bundle.main
+        let version = info.object(forInfoDictionaryKey: "LANPinReleaseVersion") as? String
+            ?? info.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+        let build = info.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        NSApp.activate()
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: version, .version: build])
     }
 
     private func row(_ name: String, _ value: String) -> some View {

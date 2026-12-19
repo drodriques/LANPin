@@ -2,6 +2,8 @@
 
 LANPin is a native macOS menu bar utility for checking your Wi-Fi address and Metro status. It can copy the URL you need on a physical iPhone, and it can apply a fixed IPv4 address on a saved home access point and restore the previous DHCP settings.
 
+The first beta is **0.1.0-beta.1**. See the [release notes](CHANGELOG.md).
+
 ## Build and install
 
 1. Open `LANPin.xcodeproj` in Xcode 16 or later on a Mac running macOS 14 or later.
