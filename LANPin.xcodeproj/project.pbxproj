@@ -8,10 +8,10 @@
 		A10000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000006, A10000000000000000000007); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000008, A10000000000000000000010, A1000000000000000000001A, A10000000000000000000004); sourceTree = "<group>"; };
 		A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000009); name = Products; sourceTree = "<group>"; };
-		A10000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A1000000000000000000000A; buildPhases = (A1000000000000000000000B); buildRules = (); dependencies = (); name = LANPin; productName = LANPin; productReference = A10000000000000000000009; productType = "com.apple.product-type.application"; };
+		A10000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A1000000000000000000000A; buildPhases = (A1000000000000000000000B, A1000000000000000000001D); buildRules = (); dependencies = (); name = LANPin; productName = LANPin; productReference = A10000000000000000000009; productType = "com.apple.product-type.application"; };
 		A10000000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
 		A10000000000000000000007 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
-		A10000000000000000000008 = {isa = PBXGroup; children = (A10000000000000000000012, A10000000000000000000013, A10000000000000000000014, A10000000000000000000015); name = LANPin; path = Sources/LANPin; sourceTree = "<group>"; };
+		A10000000000000000000008 = {isa = PBXGroup; children = (A10000000000000000000012, A10000000000000000000013, A10000000000000000000014, A10000000000000000000015, A1000000000000000000001B); name = LANPin; path = Sources/LANPin; sourceTree = "<group>"; };
 		A10000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LANPin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000D, A1000000000000000000000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A1000000000000000000000B = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000016, A10000000000000000000017, A10000000000000000000018, A10000000000000000000019); runOnlyForDeploymentPostprocessing = 0; };
@@ -28,6 +28,9 @@
 		A10000000000000000000018 = {isa = PBXBuildFile; fileRef = A10000000000000000000014; };
 		A10000000000000000000019 = {isa = PBXBuildFile; fileRef = A10000000000000000000011; };
 		A1000000000000000000001A = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = LANPin.xcconfig; sourceTree = SOURCE_ROOT; };
+		A1000000000000000000001B = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1000000000000000000001C = {isa = PBXBuildFile; fileRef = A1000000000000000000001B; };
+		A1000000000000000000001D = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000001C); runOnlyForDeploymentPostprocessing = 0; };
 	};
 	rootObject = A10000000000000000000001;
 }

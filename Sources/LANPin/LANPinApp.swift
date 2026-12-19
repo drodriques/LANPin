@@ -7,8 +7,12 @@ struct LANPinApp: App {
     @StateObject private var model = LANPinModel()
 
     var body: some Scene {
-        MenuBarExtra("LANPin", systemImage: "pin.circle") {
+        MenuBarExtra {
             StatusView(model: model)
+        } label: {
+            Image("FixedAddressMenu")
+                .renderingMode(.template)
+                .accessibilityLabel("LANPin")
         }
         .menuBarExtraStyle(.window)
     }
