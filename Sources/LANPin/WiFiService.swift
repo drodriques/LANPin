@@ -2,6 +2,7 @@ import CoreWLAN
 import Foundation
 import Security
 import SystemConfiguration
+import SystemConfiguration.SCDynamicStoreCopyDHCPInfo
 
 struct NetworkStatus {
     var ssid: String?
@@ -13,6 +14,16 @@ struct NetworkStatus {
     var mode: String?
     var hasRestore = false
     var recoveryIssue: String?
+    var hasDHCPLease = false
+
+    var hasUsableDHCPSettings: Bool {
+        guard hasDHCPLease, let address, let mask, let router else { return false }
+        var settings = NetworkProfile()
+        settings.address = address
+        settings.mask = mask
+        settings.router = router
+        return settings.hasValidIPv4Settings
+    }
 }
 
 private struct RestoreRecord: Codable {
@@ -45,12 +56,12 @@ actor WiFiService {
         return result
     }
 
-    func restoreIfAway() throws {
-        guard let record = try restoreRecord() else { return }
+    func restoreIfAway() throws -> String? {
+        guard let record = try restoreRecord() else { return nil }
         let current = Self.readStatus()
         guard !record.profile.matches(ssid: current.ssid, bssid: current.bssid,
-                                      serviceID: current.serviceID) else { return }
-        try restore(interactive: false)
+                                      serviceID: current.serviceID) else { return nil }
+        return try restore(record, interactive: false)
     }
 
     func apply(_ profile: NetworkProfile) throws {
@@ -73,8 +84,12 @@ actor WiFiService {
         try save(manualConfiguration(profile), to: ipv4, preferences: prefs)
     }
 
-    func restore(interactive: Bool = true) throws {
-        guard let record = try restoreRecord() else { return }
+    func restore() throws -> String? {
+        guard let record = try restoreRecord() else { return nil }
+        return try restore(record, interactive: true)
+    }
+
+    private func restore(_ record: RestoreRecord, interactive: Bool) throws -> String {
         let prefs = try lockedPreferences(interactive: interactive)
         defer { SCPreferencesUnlock(prefs) }
         let ipv4 = try ipv4Protocol(in: prefs, serviceID: record.serviceID)
@@ -87,7 +102,7 @@ actor WiFiService {
            !NSDictionary(dictionary: original).isEqual(to: current) {
             // The user already restored DHCP with different settings in System Settings.
             try FileManager.default.removeItem(at: receiptURL)
-            return
+            return record.serviceID
         }
         if !NSDictionary(dictionary: original).isEqual(to: current) {
             let expected = manualConfiguration(record.profile)
@@ -100,10 +115,14 @@ actor WiFiService {
         }
         try save(original, to: ipv4, preferences: prefs)
         try FileManager.default.removeItem(at: receiptURL)
+        return record.serviceID
     }
 
     private func checkHome(_ profile: NetworkProfile) throws {
         let current = Self.readStatus()
+        guard current.hasUsableDHCPSettings else {
+            throw NetworkChangeError("Fixed IP requires a DHCP lease with an IPv4 address, subnet mask, and router.")
+        }
         guard profile.matches(ssid: current.ssid, bssid: current.bssid, serviceID: current.serviceID),
               current.router == profile.router, current.mask == profile.mask,
               profile.hasValidIPv4Settings else {
@@ -182,7 +201,7 @@ actor WiFiService {
     private static func readStatus() -> NetworkStatus {
         let wifi = CWWiFiClient.shared().interface()
         var status = NetworkStatus(ssid: wifi?.ssid(), bssid: wifi?.bssid())
-        guard let name = wifi?.interfaceName,
+        guard let wifi, wifi.powerOn(), let name = wifi.interfaceName,
               let prefs = SCPreferencesCreate(nil, "LANPin" as CFString, nil),
               let set = SCNetworkSetCopyCurrent(prefs),
               let services = SCNetworkSetCopyServices(set) as? [SCNetworkService],
@@ -207,6 +226,13 @@ actor WiFiService {
         status.address = (active?[kSCPropNetIPv4Addresses as String] as? [String])?.first
         status.mask = (active?[kSCPropNetIPv4SubnetMasks as String] as? [String])?.first
         status.router = active?[kSCPropNetIPv4Router as String] as? String
+        if status.mode == (kSCValNetIPv4ConfigMethodDHCP as String),
+           let address = status.address, NetworkProfile.isUsableIPv4(address),
+           let info = SCDynamicStoreCopyDHCPInfo(store, id as CFString),
+           DHCPInfoGetLeaseStartTime(info) != nil {
+            let expiration = DHCPInfoGetLeaseExpirationTime(info)
+            status.hasDHCPLease = expiration.map { CFDateGetAbsoluteTime($0) > CFAbsoluteTimeGetCurrent() } ?? true
+        }
         return status
     }
 }

@@ -18,6 +18,28 @@ final class NetworkProfileTests: XCTestCase {
         XCTAssertFalse(profile.hasValidIPv4Settings)
     }
 
+    func testSelfAssignedAddressCannotBeUsedAsFixedIP() {
+        var profile = NetworkProfile()
+        profile.address = "169.254.0.10"
+        profile.mask = "255.255.255.0"
+        profile.router = "169.254.0.1"
+        XCTAssertFalse(profile.hasValidIPv4Settings)
+    }
+
+    func testRestoredDHCPWaitsForAnAddressAndAcceptsALateLease() {
+        XCTAssertEqual(DHCPRestoreStatus(serviceID: "wifi", observedServiceID: "wifi",
+                                         hasDHCPLease: false, elapsed: .seconds(1)), .waitingForAddress)
+        XCTAssertEqual(DHCPRestoreStatus(serviceID: "wifi", observedServiceID: "wifi",
+                                         hasDHCPLease: false, elapsed: .seconds(15)), .addressUnavailable)
+        XCTAssertEqual(DHCPRestoreStatus(serviceID: "wifi", observedServiceID: "wifi",
+                                         hasDHCPLease: true, elapsed: .seconds(20)), .addressReceived)
+    }
+
+    func testDHCPRestoreDoesNotCountAddressFromAnotherService() {
+        XCTAssertEqual(DHCPRestoreStatus(serviceID: "wifi", observedServiceID: "other",
+                                         hasDHCPLease: true, elapsed: .seconds(15)), .addressUnavailable)
+    }
+
     func testHomeRequiresTheSavedAccessPointAndService() {
         var profile = NetworkProfile()
         profile.ssid = "Home"
