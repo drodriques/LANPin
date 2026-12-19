@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show version and build information inside the LANPin menu to fix the About action.
+
 ## 0.1.0-beta.1 — In preparation
 
 First beta of LANPin, a native macOS menu bar utility for React Native development.
