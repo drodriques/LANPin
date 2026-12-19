@@ -6,6 +6,7 @@ struct StatusView: View {
     @State private var port = ""
     @State private var editing = false
     @State private var confirmsFixedIP = false
+    @State private var showingAbout = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -55,7 +56,32 @@ struct StatusView: View {
                 .disabled(model.busy || model.status.hasRestore)
             }
             Divider()
-            Button("About LANPin") { showAboutPanel() }
+            VStack(alignment: .leading, spacing: 4) {
+                Button {
+                    showingAbout.toggle()
+                } label: {
+                    HStack {
+                        Text("About LANPin")
+                        Spacer()
+                        Image(systemName: showingAbout ? "chevron.down" : "chevron.up")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(showingAbout ? Text("Expanded") : Text("Collapsed"))
+
+                if showingAbout {
+                    Text(releaseDescription)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
             Button("Quit LANPin") { NSApplication.shared.terminate(nil) }
                 .disabled(model.busy || model.status.hasRestore)
             if model.status.hasRestore {
@@ -72,13 +98,14 @@ struct StatusView: View {
         }
     }
 
-    private func showAboutPanel() {
+    private var releaseDescription: String {
         let info = Bundle.main
         let version = info.object(forInfoDictionaryKey: "LANPinReleaseVersion") as? String
             ?? info.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
-        let build = info.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
-        NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: version, .version: build])
+        if let build = info.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+            return "Version \(version) (build \(build))"
+        }
+        return "Version \(version)"
     }
 
     private func row(_ name: String, _ value: String) -> some View {
