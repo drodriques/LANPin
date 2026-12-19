@@ -1,0 +1,33 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A10000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2600; }; buildConfigurationList = A10000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base); mainGroup = A10000000000000000000003; productRefGroup = A10000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000005); };
+		A10000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000006, A10000000000000000000007); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000008, A10000000000000000000010, A1000000000000000000001A, A10000000000000000000004); sourceTree = "<group>"; };
+		A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000009); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A1000000000000000000000A; buildPhases = (A1000000000000000000000B); buildRules = (); dependencies = (); name = LANPin; productName = LANPin; productReference = A10000000000000000000009; productType = "com.apple.product-type.application"; };
+		A10000000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		A10000000000000000000007 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+		A10000000000000000000008 = {isa = PBXGroup; children = (A10000000000000000000012, A10000000000000000000013, A10000000000000000000014, A10000000000000000000015); name = LANPin; path = Sources/LANPin; sourceTree = "<group>"; };
+		A10000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LANPin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000D, A1000000000000000000000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000B = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000016, A10000000000000000000017, A10000000000000000000018, A10000000000000000000019); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000000D = {isa = XCBuildConfiguration; baseConfigurationReference = A1000000000000000000001A; buildSettings = {}; name = Debug; };
+		A1000000000000000000000E = {isa = XCBuildConfiguration; baseConfigurationReference = A1000000000000000000001A; buildSettings = {}; name = Release; };
+		A10000000000000000000010 = {isa = PBXGroup; children = (A10000000000000000000011); name = LANPinCore; path = Sources/LANPinCore; sourceTree = "<group>"; };
+		A10000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkProfile.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LANPinApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusView.swift; sourceTree = "<group>"; };
+		A10000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiService.swift; sourceTree = "<group>"; };
+		A10000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000016 = {isa = PBXBuildFile; fileRef = A10000000000000000000012; };
+		A10000000000000000000017 = {isa = PBXBuildFile; fileRef = A10000000000000000000013; };
+		A10000000000000000000018 = {isa = PBXBuildFile; fileRef = A10000000000000000000014; };
+		A10000000000000000000019 = {isa = PBXBuildFile; fileRef = A10000000000000000000011; };
+		A1000000000000000000001A = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = LANPin.xcconfig; sourceTree = SOURCE_ROOT; };
+	};
+	rootObject = A10000000000000000000001;
+}
